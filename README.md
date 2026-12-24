@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ipanema Booking
 
-## Getting Started
+Рабочий прототип сервиса онлайн-записи для сервисного бизнеса.
 
-First, run the development server:
+## Стек
+
+- Next.js 16 App Router, React 19, TypeScript
+- Mantine 8
+- PostgreSQL 16 в отдельном Docker-контейнере
+- Prisma
+- JWT с отдельными auth realm: `client`, `business`, `platform`
+- Transactional outbox для webhook
+- Mock SMS-провайдер и журнал SMS в платформенной админке
+
+Архитектурные решения: [docs/adr](docs/adr/README.md).
+
+## Быстрый запуск
+
+Требования: Node.js 20+, pnpm, Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.example .env
+pnpm install
+docker compose up -d db
+pnpm prisma generate
+pnpm prisma migrate deploy
+pnpm db:seed
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение: [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Демо-доступ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Код подтверждения для всех аккаунтов: `0000`.
 
-## Learn More
+| Раздел | Телефон |
+| --- | --- |
+| Платформа | `+79990000000` |
+| Бизнес | `+79991111111` |
+| Клиент | `+79992222222` |
 
-To learn more about Next.js, take a look at the following resources:
+Демо-календарь бизнеса: [http://localhost:3000/b/demo-studio](http://localhost:3000/b/demo-studio)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Основные сценарии
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Войти в кабинет бизнеса или зарегистрировать новый бизнес.
+2. Настроить шаблоны расписания и закрыть отдельный день.
+3. Открыть публичную ссылку календаря.
+4. Записаться, указав имя, фамилию, телефон и код `0000`.
+5. Проверить запись в кабинетах клиента, бизнеса и платформы.
+6. Отменить запись из кабинета клиента и убедиться, что место освободилось.
 
-## Deploy on Vercel
+## Полезные команды
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev              # локальная разработка
+pnpm build            # production build
+pnpm lint             # ESLint
+pnpm db:generate      # Prisma Client
+pnpm db:deploy        # применить миграции
+pnpm db:seed          # тестовые данные
+pnpm db:studio        # Prisma Studio
+docker compose ps     # состояние PostgreSQL
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Переменные окружения
+
+Основные переменные находятся в `.env.example`:
+
+- `DATABASE_URL` — подключение к отдельному PostgreSQL;
+- `JWT_SECRET` — секрет подписи JWT;
+- `APP_URL` — публичный адрес приложения;
+- `MOCK_WEBHOOK_URL` — endpoint mock-webhook;
+- `POSTGRES_*` — параметры локального контейнера БД.
+
+## Реализовано
+
+- регистрация и вход по телефону и OTP `0000`;
+- независимые JWT-сессии для трёх разделов в `localStorage`;
+- индивидуальные и групповые форматы записи;
+- регулярные серии с датами начала и окончания, однодневные и многодневные занятия;
+- добавление занятий через центральный попап и редактирование сессий;
+- календарные дни и 60-минутные сессии без ручного выбора окончания;
+- транзакционный контроль вместимости через `SELECT ... FOR UPDATE`;
+- публичная ссылка календаря;
+- автоматическое определение данных записывающегося клиента после входа;
+- личный кабинет клиента с отменой записей;
+- кабинет бизнеса с обзором, расписанием и записями;
+- платформенная админка: бизнесы, аккаунты, статистика, SMS и аудит;
+- webhook outbox и mock endpoint;
+- seed-данные для быстрой проверки.

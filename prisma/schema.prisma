@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Realm {
+  CLIENT
+  BUSINESS
+  PLATFORM
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+enum BusinessRole {
+  OWNER
+  ADMIN
+}
+
+enum BookingFormat {
+  INDIVIDUAL
+  GROUP
+}
+
+enum DayStatus {
+  WORKING
+  DAY_OFF
+}
+
+enum SlotStatus {
+  AVAILABLE
+  CLOSED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum WebhookStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum SessionGroupMode {
+  SINGLE
+  FLEXIBLE
+}
+
+enum SmsStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+}
+
+model Account {
+  id             String        @id @default(cuid())
+  realm          Realm
+  phone          String
+  firstName      String
+  lastName       String
+  status         AccountStatus @default(ACTIVE)
+  accountVersion Int           @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  memberships BusinessMember[]
+  sessions    AuthSession[]
+  bookings    Booking[]
+  smsMessages SmsMessage[]
+  auditLogs   AuditLog[]
+
+  @@unique([realm, phone])
+  @@index([realm, status])
+}
+
+model Business {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  address     String?
+  timezone    String    @default("Europe/Moscow")
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  members       BusinessMember[]
+  templates     ScheduleTemplate[]
+  sessionGroups SessionGroup[]
+  days          ScheduleDay[]
+  slots         ScheduleSlot[]
+  bookings      Booking[]
+  webhookEvents WebhookEvent[]
+
+  @@index([isActive, deletedAt])
+}
+
+model BusinessMember {
+  id         String       @id @default(cuid())
+  businessId String
+  accountId  String
+  role       BusinessRole @default(OWNER)
+  createdAt  DateTime     @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, accountId])
+  @@index([accountId])
+}
+
+model ScheduleTemplate {
+  id         String        @id @default(cuid())
+  businessId String
+  weekday    Int
+  startTime  String
+  endTime    String
+  validFrom  DateTime      @default(now()) @db.Date
+  validTo    DateTime      @default(now()) @db.Date
+  note       String?
+  format     BookingFormat @default(INDIVIDUAL)
+  capacity   Int           @default(1)
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, weekday, startTime])
+}
+
+model SessionGroup {
+  id         String           @id @default(cuid())
+  businessId String
+  mode       SessionGroupMode
+  format     BookingFormat
+  capacity   Int
+  note       String?
+  startsAt   DateTime         @db.Timestamptz(6)
+  entries    Json
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  business Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  slots    ScheduleSlot[]
+
+  @@index([businessId, startsAt])
+}
+
+model ScheduleDay {
+  id         String    @id @default(cuid())
+  businessId String
+  date       DateTime  @db.Date
+  status     DayStatus @default(WORKING)
+  note       String?
+  isOverride Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  business Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  slots    ScheduleSlot[]
+
+  @@unique([businessId, date])
+  @@index([businessId, date])
+}
+
+model ScheduleSlot {
+  id            String        @id @default(cuid())
+  businessId    String
+  scheduleDayId String
+  startsAt      DateTime      @db.Timestamptz(6)
+  endsAt        DateTime      @db.Timestamptz(6)
+  format        BookingFormat
+  capacity      Int
+  bookedCount   Int           @default(0)
+  note          String?
+  status        SlotStatus    @default(AVAILABLE)
+  templateId     String?
+  sessionGroupId String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  business    Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  scheduleDay  ScheduleDay   @relation(fields: [scheduleDayId], references: [id], onDelete: Cascade)
+  sessionGroup SessionGroup? @relation(fields: [sessionGroupId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+
+  @@unique([businessId, startsAt])
+  @@index([businessId, startsAt, status])
+  @@index([templateId])
+  @@index([sessionGroupId])
+}
+
+model Booking {
+  id                 String        @id @default(cuid())
+  businessId         String
+  slotId             String
+  clientAccountId    String
+  firstName          String
+  lastName           String
+  phone              String
+  status             BookingStatus @default(CONFIRMED)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  cancelledAt        DateTime?
+  cancellationReason String?
+
+  business Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  slot     ScheduleSlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  client   Account      @relation(fields: [clientAccountId], references: [id], onDelete: Restrict)
+
+  @@index([clientAccountId, status])
+  @@index([businessId, status, createdAt])
+}
+
+model AuthSession {
+  id        String    @id @default(cuid())
+  accountId String
+  realm     Realm
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, revokedAt])
+  @@index([realm, expiresAt])
+}
+
+model SmsMessage {
+  id                String    @id @default(cuid())
+  realm             Realm?
+  accountId         String?
+  recipientPhone    String
+  templateType      String
+  body              String
+  provider          String    @default("mock")
+  providerMessageId String?
+  status            SmsStatus @default(QUEUED)
+  errorMessage      String?
+  relatedEntityType String?
+  relatedEntityId   String?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([recipientPhone, createdAt])
+  @@index([status, createdAt])
+}
+
+model WebhookEvent {
+  id            String        @id @default(cuid())
+  eventType     String
+  aggregateType String
+  aggregateId   String
+  payload       Json
+  status        WebhookStatus @default(PENDING)
+  attempts      Int           @default(0)
+  nextAttemptAt DateTime      @default(now())
+  lastError     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+}
+
+model MockWebhookDelivery {
+  id         String   @id @default(cuid())
+  eventId    String
+  eventType  String
+  payload    Json
+  receivedAt DateTime @default(now())
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  actorAccountId String?
+  action         String
+  entityType     String
+  entityId       String
+  before         Json?
+  after          Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  actor Account? @relation(fields: [actorAccountId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}

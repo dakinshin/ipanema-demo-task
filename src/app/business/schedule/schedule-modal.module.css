@@ -1,0 +1,39 @@
+.content {
+  background: #ffffff;
+  border: 1px solid var(--mantine-color-gray-2);
+  overflow: hidden;
+}
+
+.header {
+  background: linear-gradient(90deg, #e6fcf5 0%, #d3f9d8 100%);
+  border-bottom: 1px solid #b2f2bb;
+  padding: 16px 20px;
+}
+
+.title {
+  color: #087f5b;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.body {
+  padding: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  max-height: min(72vh, 760px);
+}
+
+.scrollBody {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  background: linear-gradient(90deg, #f3f0ff 0%, #e5dbff 100%);
+  border-top: 1px solid #d0bfff;
+}

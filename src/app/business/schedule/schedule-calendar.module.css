@@ -1,0 +1,59 @@
+.calendar :global(.fc-daygrid-event-harness) {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.calendar :global(.fc-daygrid-event-harness > a) {
+  width: 100%;
+}
+
+.calendar :global(.fc-daygrid-event),
+.calendar :global(.fc-timegrid-event) {
+  width: 100%;
+  min-height: 26px;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.calendar :global(.fc-daygrid-event-harness > a),
+.calendar :global(.fc-timegrid-event-harness > a) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.calendar :global(.fc-daygrid-event-dot) {
+  display: none;
+}
+
+.calendar :global(.fc-event-main) {
+  padding: 0;
+  color: #343a40;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.calendar :global(.fc-event-title) {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.calendar .eventPill {
+  width: 100%;
+  min-height: 26px;
+  border-radius: 10px;
+  padding: 3px 7px;
+  overflow: hidden;
+  color: #343a40;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.calendar :global(.fc-timegrid-event) .eventPill {
+  height: 100%;
+}
