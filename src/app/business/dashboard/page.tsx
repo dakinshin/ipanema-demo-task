@@ -41,6 +41,17 @@ import { realmFetch } from '@/lib/client-api';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { sessionPastelColor } from '@/lib/pastel';
 
+function dateInTimezone(value: string, timezone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: timezone,
+  }).formatToParts(new Date(value));
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
 function dateTimeInTimezone(value: string, timezone: string) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
@@ -296,10 +307,13 @@ export default function BusinessDashboardPage() {
                       <IconCalendarTime size={22} />
                     </ThemeIcon>
                   </Group>
+                  <div className="overview-calendar">
                   <FullCalendar
                     plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                     initialView="timeGridDay"
-                    initialDate={data.today.date}
+                    initialDate={data.calendarSlots[0]
+                      ? dateInTimezone(data.calendarSlots[0].startsAt, data.business.timezone)
+                      : data.today.date}
                     locale={ruLocale}
                     timeZone={data.business.timezone}
                     firstDay={1}
@@ -309,7 +323,7 @@ export default function BusinessDashboardPage() {
                     contentHeight={500}
                     allDaySlot={false}
                     slotMinTime="09:00:00"
-                    slotMaxTime="21:00:00"
+                    slotMaxTime="22:00:00"
                     nowIndicator
                     dateIncrement={{ days: 1 }}
                     events={data.calendarSlots.map((slot) => {
@@ -379,6 +393,7 @@ export default function BusinessDashboardPage() {
                       });
                     }}
                   />
+                  </div>
                 </Stack>
               </Card>
             </Grid.Col>

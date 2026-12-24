@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
           status: 'AVAILABLE',
           startsAt: {
             gte: todayStart.utc().toDate(),
-            lte: todayStart.add(60, 'day').endOf('day').utc().toDate(),
+            lte: todayStart.add(120, 'day').endOf('day').utc().toDate(),
           },
         },
         include: {

@@ -161,3 +161,170 @@ a {
     animation: none !important;
   }
 }
+
+.public-booking-page .booking-calendar-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 48em) {
+  .public-booking-page .booking-calendar-scroll .fc {
+    min-width: 620px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-button {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-col-header-cell-cushion {
+    padding: 4px 2px;
+    font-size: 10px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-daygrid-day-number {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-daygrid-day-frame {
+    min-height: 72px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-daygrid-event {
+    margin: 1px 2px;
+    padding: 0;
+    font-size: 9px;
+  }
+
+  .public-booking-page .booking-calendar-scroll .fc .fc-event-title {
+    white-space: normal;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 48em) {
+  .overview-calendar .fc .fc-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .overview-calendar .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .overview-calendar .fc .fc-toolbar-chunk:nth-child(2) {
+    order: 1;
+  }
+
+  .overview-calendar .fc .fc-toolbar-chunk:nth-child(1) {
+    order: 2;
+  }
+
+  .overview-calendar .fc .fc-toolbar-title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .overview-calendar .fc .fc-button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+.public-booking-page .booking-calendar-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.client-bookings-calendar {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 48em) {
+  .client-bookings-calendar .fc {
+    min-width: 620px;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar-chunk:nth-child(2) {
+    order: 1;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar-chunk:nth-child(1) {
+    order: 2;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar-chunk:nth-child(3) {
+    order: 3;
+  }
+
+  .client-bookings-calendar .fc .fc-toolbar-title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .client-bookings-calendar .fc .fc-button {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .client-bookings-calendar .fc .fc-col-header-cell-cushion {
+    padding: 4px 2px;
+    font-size: 10px;
+  }
+
+  .client-bookings-calendar .fc .fc-daygrid-day-number {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .client-bookings-calendar .fc .fc-daygrid-event {
+    margin: 1px 2px;
+    padding: 0;
+    font-size: 9px;
+  }
+}

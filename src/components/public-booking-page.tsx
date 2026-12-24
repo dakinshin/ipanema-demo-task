@@ -501,11 +501,31 @@ export function PublicBookingPage({ slug }: { slug: string }) {
                         setSelectedSlot(slot);
                         setPhoneVerified(false);
                       }}
-                      h="auto"
+                      h="100%"
+                      mih={128}
                       py="md"
+                      styles={{ label: { width: '100%', height: '100%' } }}
                     >
-                      <Stack gap={2}>
+                      <Stack h="100%" justify="center" align="center" gap={4}>
                         <Text fw={700}>{formatTime(slot.startsAt)}</Text>
+                        {slot.note && (
+                          <Text
+                            size="xs"
+                            fw={700}
+                            ta="center"
+                            lineClamp={2}
+                            title={slot.note}
+                            px={6}
+                            py={2}
+                            style={{
+                              borderRadius: 6,
+                              background: 'rgba(255,255,255,.62)',
+                              color: 'var(--mantine-color-dark-8)',
+                            }}
+                          >
+                            {slot.note}
+                          </Text>
+                        )}
                         <Text size="xs">
                           {slot.format === 'GROUP'
                             ? `Свободно ${Math.max(0, slot.capacity - slot.bookedCount)} из ${slot.capacity}`
@@ -525,7 +545,7 @@ export function PublicBookingPage({ slug }: { slug: string }) {
             )}
 
             {(scheduleView === 'month' || scheduleView === 'week') && (
-              <div className="booking-view-transition" key={scheduleView}>
+              <div className="booking-view-transition booking-calendar-scroll" key={scheduleView}>
               <FullCalendar
                 key={scheduleView}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}

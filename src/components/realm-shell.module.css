@@ -7,3 +7,14 @@
     margin-left: 252px;
   }
 }
+
+.headerText {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 47.99em) {
+  .headerText {
+    max-width: calc(100vw - 180px);
+  }
+}

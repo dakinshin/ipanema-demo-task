@@ -151,7 +151,7 @@ export default function ClientBookingsPage() {
         title="Мои записи"
         description="Активные записи и архив посещений."
         action={
-          <Group gap="md" align="center" wrap="nowrap">
+          <Group gap="sm" align="center" wrap="wrap" justify="flex-end">
             <SegmentedControl
               value={viewMode}
               onChange={(value) => setViewMode((value as 'list' | 'calendar') ?? 'list')}
@@ -191,6 +191,7 @@ export default function ClientBookingsPage() {
         </Alert>
       ) : viewMode === 'calendar' ? (
         <Card radius="lg" padding="md">
+          <div className="client-bookings-calendar">
           <FullCalendar
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
@@ -270,6 +271,7 @@ export default function ClientBookingsPage() {
               </div>
             )}
           />
+          </div>
         </Card>
       ) : (
         <SimpleGrid cols={{ base: 1, md: 2 }}>

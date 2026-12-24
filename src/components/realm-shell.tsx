@@ -160,16 +160,24 @@ export function RealmShell({ realm, title, navItems, children }: Props) {
                 {account.firstName[0]}
                 {account.lastName[0]}
               </Avatar>
-              <div>
-                <Text fw={700}>
+              <div className={shellStyles.headerText}>
+                <Text fw={700} lineClamp={1}>
                   {isBusiness ? (
                     <>
-                      <Text component="span" c={primaryColor}>Ipanema Dance Studio</Text> · {account.businessName || 'Бизнес'} · {title}
+                      <Text component="span" c={primaryColor} visibleFrom="sm">
+                        Ipanema Dance Studio
+                      </Text>
+                      <Text component="span" visibleFrom="sm"> · </Text>
+                      {account.businessName || 'Бизнес'}
+                      <Text component="span" visibleFrom="sm"> · {title}</Text>
                     </>
                   ) : title}
                 </Text>
-                <Text size="xs" c="dimmed">
-                  {account.firstName} {account.lastName} · {account.phone}
+                <Text size="xs" c="dimmed" lineClamp={1}>
+                  <Text component="span" visibleFrom="sm">
+                    {account.firstName} {account.lastName} ·{' '}
+                  </Text>
+                  {account.phone}
                 </Text>
               </div>
             </Group>
@@ -271,7 +279,7 @@ export function PageHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <Group justify="space-between" align="flex-start">
+    <Group justify="space-between" align="flex-start" wrap="wrap">
       <div>
         <Title order={1} size="h2">
           {title}
