@@ -328,3 +328,85 @@ a {
     font-size: 9px;
   }
 }
+
+.booking-dates-scroll-shell {
+  position: relative;
+  margin-top: var(--mantine-spacing-md);
+  margin-bottom: var(--mantine-spacing-xl);
+}
+
+.booking-dates-scroll-shell::before,
+.booking-dates-scroll-shell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 54px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.booking-dates-scroll-shell::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--mantine-color-body), rgba(255, 255, 255, 0));
+}
+
+.booking-dates-scroll-shell::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--mantine-color-body), rgba(255, 255, 255, 0));
+}
+
+.booking-dates-scroll-shell.has-left::before,
+.booking-dates-scroll-shell.has-right::after {
+  opacity: 1;
+}
+
+.booking-dates-scroll-area {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 42px;
+}
+
+.booking-dates-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.booking-dates-scroll-button {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 1px solid var(--mantine-color-orange-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--mantine-color-orange-7);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.booking-dates-scroll-button:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.04);
+}
+
+.booking-dates-scroll-button:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+.booking-dates-scroll-left {
+  left: 2px;
+}
+
+.booking-dates-scroll-right {
+  right: 2px;
+}

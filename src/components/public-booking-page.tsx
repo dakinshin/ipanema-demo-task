@@ -15,7 +15,6 @@ import {
   Loader,
   Modal,
   Paper,
-  ScrollArea,
   SimpleGrid,
   Stack,
   Tabs,
@@ -37,6 +36,8 @@ import 'tippy.js/dist/tippy.css';
 import {
   IconCalendarEvent,
   IconCheck,
+  IconChevronLeft,
+  IconChevronRight,
   IconClock,
   IconPhone,
   IconUser,
@@ -141,6 +142,8 @@ export function PublicBookingPage({ slug }: { slug: string }) {
   const [bookedStartsAt, setBookedStartsAt] = useState<string[]>([]);
   const [clientBookingsByStart, setClientBookingsByStart] = useState<Record<string, string>>({});
   const [codeRequested, setCodeRequested] = useState(false);
+  const datesScrollRef = useRef<HTMLDivElement>(null);
+  const [datesScroll, setDatesScroll] = useState({ left: false, right: false });
   const {
     remaining: resendRemaining,
     canResend,
@@ -148,6 +151,34 @@ export function PublicBookingPage({ slug }: { slug: string }) {
     resetCooldown,
   } = useResendCountdown(30);
   const codeInputRef = useRef<HTMLInputElement>(null);
+
+  const updateDatesScroll = useCallback(() => {
+    const element = datesScrollRef.current;
+    if (!element) return;
+    const left = element.scrollLeft > 2;
+    const right = element.scrollLeft + element.clientWidth < element.scrollWidth - 2;
+    setDatesScroll((current) => (
+      current.left === left && current.right === right ? current : { left, right }
+    ));
+  }, []);
+
+  const scrollDates = (direction: -1 | 1) => {
+    const element = datesScrollRef.current;
+    if (!element) return;
+    element.scrollBy({
+      left: direction * Math.max(180, element.clientWidth * 0.7),
+      behavior: 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(updateDatesScroll);
+    window.addEventListener('resize', updateDatesScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', updateDatesScroll);
+    };
+  }, [updateDatesScroll, data?.days.length, scheduleView]);
 
   const load = useCallback(async () => {
     try {
@@ -458,31 +489,61 @@ export function PublicBookingPage({ slug }: { slug: string }) {
             {scheduleView === 'soon' && (
               <div className="booking-view-transition" key="soon">
                 <Title order={2} size="h3">Выберите дату занятия</Title>
-                <ScrollArea type="auto" mt="md" mb="xl">
-                  <Group wrap="nowrap">
-                    {data.days.map((day) => (
-                      <Button
-                        key={day.id}
-                        variant={selectedDay?.id === day.id ? 'filled' : 'light'}
-                        color={primaryColor}
-                        onClick={() => setSelectedDay(day)}
-                        miw={150}
-                        h="auto"
-                        py="sm"
-                      >
-                        <Stack gap={0} align="center">
-                          <Text size="xs">{new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(new Date(`${day.date}T00:00:00`))}</Text>
-                          <Text fw={700} size="lg">{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(new Date(`${day.date}T00:00:00`))}</Text>
-                          {dayHasClientBooking(day) && (
-                            <Badge size="xs" variant="white" color={primaryColor} mt={3}>
-                              Вы записаны
-                            </Badge>
-                          )}
-                        </Stack>
-                      </Button>
-                    ))}
-                  </Group>
-                </ScrollArea>
+                <div
+                  className={[
+                    'booking-dates-scroll-shell',
+                    datesScroll.left ? 'has-left' : '',
+                    datesScroll.right ? 'has-right' : '',
+                  ].filter(Boolean).join(' ')}
+                >
+                  <button
+                    type="button"
+                    className="booking-dates-scroll-button booking-dates-scroll-left"
+                    aria-label="Предыдущие даты"
+                    disabled={!datesScroll.left}
+                    onClick={() => scrollDates(-1)}
+                  >
+                    <IconChevronLeft size={18} />
+                  </button>
+                  <div
+                    ref={datesScrollRef}
+                    className="booking-dates-scroll-area"
+                    onScroll={updateDatesScroll}
+                  >
+                    <Group wrap="nowrap">
+                      {data.days.map((day) => (
+                        <Button
+                          key={day.id}
+                          variant={selectedDay?.id === day.id ? 'filled' : 'light'}
+                          color={primaryColor}
+                          onClick={() => setSelectedDay(day)}
+                          miw={150}
+                          h="auto"
+                          py="sm"
+                        >
+                          <Stack gap={0} align="center">
+                            <Text size="xs">{new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(new Date(`${day.date}T00:00:00`))}</Text>
+                            <Text fw={700} size="lg">{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(new Date(`${day.date}T00:00:00`))}</Text>
+                            {dayHasClientBooking(day) && (
+                              <Badge size="xs" variant="white" color={primaryColor} mt={3}>
+                                Вы записаны
+                              </Badge>
+                            )}
+                          </Stack>
+                        </Button>
+                      ))}
+                    </Group>
+                  </div>
+                  <button
+                    type="button"
+                    className="booking-dates-scroll-button booking-dates-scroll-right"
+                    aria-label="Следующие даты"
+                    disabled={!datesScroll.right}
+                    onClick={() => scrollDates(1)}
+                  >
+                    <IconChevronRight size={18} />
+                  </button>
+                </div>
 
                 <Divider mb="xl" />
                 <Title order={2} size="h3">Выберите доступное время занятия</Title>
