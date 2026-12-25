@@ -243,6 +243,8 @@ export default function ClientBookingsPage() {
                   color: info.event.extendedProps.eventColor,
                 }),
                 theme: 'ipanema-dark',
+                appendTo: () => document.body,
+                zIndex: 100000,
                 animation: 'shift-away',
                 delay: [200, 0],
                 placement: 'top-start',

@@ -17,6 +17,8 @@ export function TippyTooltip({ content, children }: Props) {
     instanceRef.current = tippy(anchorRef.current, {
       content,
       theme: 'light-border',
+      appendTo: () => document.body,
+      zIndex: 100000,
       animation: 'shift-away',
       delay: [200, 0],
       placement: 'top',

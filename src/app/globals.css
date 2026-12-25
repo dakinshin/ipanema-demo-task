@@ -75,6 +75,7 @@ a {
 
 
 .tippy-box[data-theme~='ipanema-dark'] {
+  z-index: 100000 !important;
   background: #212529;
   color: #f8f9fa;
   border-radius: 10px;
