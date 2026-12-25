@@ -828,6 +828,8 @@ export default function BusinessSchedulePage() {
                     manageHref: `/business/schedule?manageSlot=${info.event.id}`,
                   }),
                   theme: 'ipanema-dark',
+                  appendTo: () => document.body,
+                  zIndex: 100000,
                   animation: 'shift-away',
                   delay: [200, 0],
                   placement: 'top-start',
