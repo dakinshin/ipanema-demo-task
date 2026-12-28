@@ -23,7 +23,7 @@ import { IconFilterOff, IconSearch, IconX } from '@tabler/icons-react';
 import { PageHeading, RealmShell } from '@/components/realm-shell';
 import { realmFetch } from '@/lib/client-api';
 import { bookingStatusColors, bookingStatusLabel, bookingStatusOptions } from '@/lib/booking-status';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatDateTimeShort } from '@/lib/format';
 
 type Booking = {
   id: string;
@@ -238,45 +238,48 @@ export default function BusinessBookingsPage() {
       <Card radius="lg" padding="lg">
         {loading || !data ? <Group justify="center" py="xl"><Loader /></Group> : (
           <Stack>
-            <Table.ScrollContainer minWidth={1180}>
-              <Table striped highlightOnHover verticalSpacing="sm">
+            <Table.ScrollContainer minWidth={920}>
+              <Table striped highlightOnHover verticalSpacing="sm" horizontalSpacing="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th style={{ whiteSpace: 'nowrap' }}>Дата и время</Table.Th>
+                    <Table.Th style={{ whiteSpace: 'nowrap', width: 125 }}>Дата и время</Table.Th>
                     <Table.Th style={{ whiteSpace: 'nowrap', width: 190 }}>Клиент</Table.Th>
-                    <Table.Th>Телефон</Table.Th>
                     <Table.Th>Занятие</Table.Th>
-                    <Table.Th>Формат</Table.Th>
-                    <Table.Th style={{ whiteSpace: 'nowrap', width: 90 }}>Места</Table.Th>
-                    <Table.Th style={{ whiteSpace: 'nowrap', width: 150 }}>Статус</Table.Th>
-                    <Table.Th ta="right" style={{ whiteSpace: 'nowrap', width: 140 }}>Действия</Table.Th>
+                    <Table.Th style={{ whiteSpace: 'nowrap', width: 105 }}>Формат</Table.Th>
+                    <Table.Th style={{ whiteSpace: 'nowrap', width: 70 }}>Места</Table.Th>
+                    <Table.Th style={{ whiteSpace: 'nowrap', width: 115 }}>Статус</Table.Th>
+                    <Table.Th ta="right" style={{ whiteSpace: 'nowrap', width: 120 }}>Действия</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                   {data.bookings.map((booking) => (
                     <Table.Tr key={booking.id}>
                       <Table.Td style={{ whiteSpace: 'nowrap' }}>
-                        <Text fw={600} style={{ whiteSpace: 'nowrap' }}>{formatDateTime(booking.startsAt)}</Text>
+                        <Text fw={600} size="sm" style={{ whiteSpace: 'nowrap' }}>
+                          {formatDateTimeShort(booking.startsAt)}
+                        </Text>
                       </Table.Td>
-                      <Table.Td style={{ whiteSpace: 'nowrap', width: 190 }}>
-                        <Text truncate maw={175}>{booking.firstName} {booking.lastName}</Text>
+                      <Table.Td>
+                        <Stack gap={2}>
+                          <Text fw={500} lineClamp={2}>{booking.firstName} {booking.lastName}</Text>
+                          <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{booking.phone}</Text>
+                        </Stack>
                       </Table.Td>
-                      <Table.Td>{booking.phone}</Table.Td>
-                      <Table.Td><Text maw={300}>{booking.sessionLabel}</Text></Table.Td>
-                      <Table.Td>{booking.format === 'GROUP' ? 'Групповой' : 'Индивидуальный'}</Table.Td>
+                      <Table.Td><Text size="sm" maw={230}>{booking.sessionLabel}</Text></Table.Td>
+                      <Table.Td><Text size="sm">{booking.format === 'GROUP' ? 'Групповой' : 'Индивидуальный'}</Text></Table.Td>
                       <Table.Td>{booking.format === 'GROUP' ? `${booking.bookedCount}/${booking.capacity}` : '—'}</Table.Td>
-                      <Table.Td style={{ whiteSpace: 'nowrap', width: 150 }}>
-                        <Badge color={bookingStatusColors[booking.status] ?? 'gray'} style={{ whiteSpace: 'nowrap' }}>
+                      <Table.Td style={{ whiteSpace: 'nowrap' }}>
+                        <Badge size="sm" color={bookingStatusColors[booking.status] ?? 'gray'} style={{ whiteSpace: 'nowrap' }}>
                           {bookingStatusLabel(booking.status)}
                         </Badge>
                       </Table.Td>
-                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap', width: 140 }}>
+                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
                         {booking.status === 'CONFIRMED' ? (
                           <Button
                             size="compact-sm"
                             variant="subtle"
                             color="red"
-                            w={120}
+                            w={108}
                             leftSection={<IconX size={14} />}
                             onClick={() => cancelBooking(booking)}
                           >

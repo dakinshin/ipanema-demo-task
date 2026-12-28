@@ -257,7 +257,7 @@ export default function BusinessDashboardPage() {
           </Card>
 
           <Grid>
-            <Grid.Col span={{ base: 12, lg: 7 }}>
+            <Grid.Col span={{ base: 12, xl: 7 }}>
               <Card radius="lg" padding="xl" h="100%">
                 <Stack>
                   <Group justify="space-between">
@@ -295,7 +295,7 @@ export default function BusinessDashboardPage() {
                 </Stack>
               </Card>
             </Grid.Col>
-            <Grid.Col span={{ base: 12, lg: 5 }}>
+            <Grid.Col span={{ base: 12, xl: 5 }}>
               <Card radius="lg" padding="lg" h="100%">
                 <Stack gap="sm">
                   <Group justify="space-between">
@@ -317,7 +317,7 @@ export default function BusinessDashboardPage() {
                     locale={ruLocale}
                     timeZone={data.business.timezone}
                     firstDay={1}
-                    headerToolbar={{ left: 'prev,next today', center: 'title', right: '' }}
+                    headerToolbar={{ left: 'prev,next', center: 'title', right: 'today' }}
                     buttonText={{ today: 'Сегодня' }}
                     height="auto"
                     contentHeight={500}
